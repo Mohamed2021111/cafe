@@ -45,6 +45,7 @@ function draw(all,offline){
       if(r.order>0)n.append(el('small','','منها طلبات '+r.order+' ج'));
       if(r.paid>0)n.append(el('small','','💵 دافع '+r.paid+' ج'));
       if(r.left>0)n.append(el('small','','⏳ باقي '+Math.floor(r.left/60)+':'+String(r.left%60).padStart(2,'0')+' ساعة'));
+      if(r.credit>0)n.append(el('small','','🪙 باقي ليه '+r.credit+' ج'));
       if(r.left===0)n.append(el('small','','⛔ الوقت خلص'));
       row.append(n,el('b','',r.total+' ج'));list.append(row)});
   });
