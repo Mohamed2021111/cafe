@@ -1,0 +1,63 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#13294b"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<title>حساب الكافيه</title>
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#14213a;--mute:#66718a;--blue:#13294b;--coin:#f2b100;--live:#14915a}
+*{box-sizing:border-box;margin:0}body{font-family:system-ui,Tahoma,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:24px}
+header{background:var(--blue);color:#fff;padding:24px 20px;border-radius:0 0 24px 24px}
+#sum{font-size:3.2rem;font-weight:800;color:var(--coin)}#when{opacity:.8}
+#warn{background:#fff1c9;color:#6b4b00;margin:12px 16px 0;padding:12px;border-radius:12px}
+h2{font-size:1rem;margin:20px 16px 8px}
+.row{display:flex;justify-content:space-between;gap:12px;background:var(--card);margin:0 16px 8px;padding:14px;border-radius:14px;border-right:5px solid var(--live)}
+.row b{font-size:1.25rem;white-space:nowrap}small{display:block;color:var(--mute)}
+.off{margin:0 16px;color:var(--mute);line-height:1.9}
+input,button{width:100%;padding:13px;margin-top:10px;font:inherit;border-radius:12px;border:1px solid #c6cddb}
+button{background:var(--blue);color:#fff;border:0}#setup{padding:16px}#reset{width:auto;margin:24px 16px 0;background:none;color:var(--mute)}
+[hidden]{display:none!important}
+</style>
+<header><div>إجمالي الأجهزة الشغالة</div><div id="sum">—</div><div id="when">لسه مفيش بيانات</div></header>
+<div id="warn" hidden></div>
+<section id="setup" hidden><p>اكتب بيانات الربط مرة واحدة.</p>
+<input id="db" dir="ltr" placeholder="لينك قاعدة البيانات https://..."><input id="key" dir="ltr" type="password" placeholder="المفتاح السري"><button id="save">حفظ</button></section>
+<main id="list"></main><button id="reset">تغيير بيانات الربط</button>
+<script>
+const $=id=>document.getElementById(id);
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let cfg=get('cfg');
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function draw(all,offline){
+  const d=all&&all.data, s=all&&all.status;
+  const w=[];
+  if(offline)w.push('مفيش اتصال، دي آخر بيانات محفوظة.');
+  if(s&&s.note)w.push(s.note);
+  if(d&&Date.now()-d.ms>12*60000)w.push('البيانات قديمة، السيرفر بقاله أكتر من 12 دقيقة ما بعتش.');
+  $('warn').textContent=w.join(' ');$('warn').hidden=!w.length;
+  if(!d)return;
+  $('sum').textContent=d.sum+' ج';$('when').textContent='آخر تحديث '+d.time;
+  const list=$('list');list.textContent='';
+  const rows=d.rows||[];
+  [['البلايستيشن',true],['الكمبيوتر',false]].forEach(([title,ps])=>{
+    const g=rows.filter(r=>r.ps===ps);if(!g.length)return;
+    list.append(el('h2','',title+' ('+g.length+')'));
+    g.forEach(r=>{const row=el('div','row'),n=el('div','',r.name);
+      if(r.order>0)n.append(el('small','','منها طلبات '+r.order+' ج'));
+      row.append(n,el('b','',r.total+' ج'));list.append(row)});
+  });
+  if(d.off&&d.off.length)list.append(el('h2','','مقفول'),el('p','off',d.off.join('، ')));
+}
+async function load(){
+  if(!cfg){$('setup').hidden=false;return}
+  try{const r=await fetch(cfg.db+'/'+cfg.key+'.json',{cache:'no-store'});if(!r.ok)throw 0;
+    const all=await r.json();if(all)put('last',all);draw(all||get('last'))}
+  catch(e){draw(get('last'),true)}
+}
+$('save').onclick=()=>{const db=$('db').value.trim().replace(/\/+$/,''),key=$('key').value.trim();
+  if(!db.startsWith('https://')||!key)return alert('راجع اللينك والمفتاح');
+  cfg={db,key};put('cfg',cfg);$('setup').hidden=true;load()};
+$('reset').onclick=()=>{$('setup').hidden=false;cfg=null};
+draw(get('last'));load();setInterval(load,30000);
+document.addEventListener('visibilitychange',()=>document.hidden||load());
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></html>
