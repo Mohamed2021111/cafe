@@ -43,6 +43,7 @@ function draw(all,offline){
     list.append(el('h2','',title+' ('+g.length+')'));
     g.forEach(r=>{const row=el('div','row'),n=el('div','',r.name);
       if(r.order>0)n.append(el('small','','منها طلبات '+r.order+' ج'));
+      if(r.paid>0)n.append(el('small','','💵 دافع '+r.paid+' ج'));
       if(r.left>0)n.append(el('small','','⏳ باقي '+Math.floor(r.left/60)+':'+String(r.left%60).padStart(2,'0')+' ساعة'));
       if(r.left===0)n.append(el('small','','⛔ الوقت خلص'));
       row.append(n,el('b','',r.total+' ج'));list.append(row)});
