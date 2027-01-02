@@ -15,6 +15,7 @@ h2{font-size:1rem;margin:20px 16px 8px}
 input,button{width:100%;padding:13px;margin-top:10px;font:inherit;border-radius:12px;border:1px solid #c6cddb}
 button{background:var(--blue);color:#fff;border:0}#setup{padding:16px}#reset{width:auto;margin:24px 16px 0;background:none;color:var(--mute)}
 [hidden]{display:none!important}
+.row.paused{border-right-color:#f2b100;background:#fff3c4;color:#14213a}
 </style>
 <header><div>إجمالي الأجهزة الشغالة</div><div id="sum">—</div><div id="when">لسه مفيش بيانات</div></header>
 <div id="warn" hidden></div>
@@ -41,7 +42,8 @@ function draw(all,offline){
   [['البلايستيشن',true],['الكمبيوتر',false]].forEach(([title,ps])=>{
     const g=rows.filter(r=>r.ps===ps);if(!g.length)return;
     list.append(el('h2','',title+' ('+g.length+')'));
-    g.forEach(r=>{const row=el('div','row'),n=el('div','',r.name);
+    g.forEach(r=>{const row=el('div',r.paused?'row paused':'row'),n=el('div','',r.name);
+      if(r.paused)n.append(el('small','','⏸ متوقف مؤقتاً'));
       if(r.order>0)n.append(el('small','','منها طلبات '+r.order+' ج'));
       if(r.paid>0)n.append(el('small','','💵 دافع '+r.paid+' ج'));
       if(r.left>0)n.append(el('small','','⏳ باقي '+Math.floor(r.left/60)+':'+String(r.left%60).padStart(2,'0')+' ساعة'));
